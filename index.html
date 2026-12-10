@@ -50,6 +50,26 @@ td.name a{color:var(--ink);text-decoration:none}td.name a:hover{text-decoration:
 .note{font-size:13px;color:var(--ink2);margin-top:10px}
 .scroll{overflow-x:auto}
 details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
+.kpi .spark{display:block;width:100%;height:30px;margin-top:8px}
+.delta{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:4px}
+.delta.up{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.delta.down{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.delta.flat{background:var(--grid);color:var(--ink2)}
+.ins{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ins li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.ins li b.ic{flex:none;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--grid)}
+.fn{display:flex;flex-direction:column;gap:10px}
+.fn .st{display:grid;grid-template-columns:96px 1fr 64px;gap:10px;align-items:center;font-size:13.5px}
+.fn .tr{height:26px;background:var(--grid);border-radius:7px;overflow:hidden}
+.fn .fl{height:100%;border-radius:7px;min-width:4px}
+.fn .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.fn .cv{grid-column:2/4;font-size:12px;color:var(--ink2);margin-top:-6px}
+.chip{display:inline-block;min-width:40px;text-align:center;font-size:12.5px;font-weight:700;border-radius:7px;padding:2px 7px}
+.chip.t1{background:color-mix(in srgb,#f2a600 22%,transparent);color:var(--ink)}
+.chip.t2{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.chip.t3{background:color-mix(in srgb,var(--s1) 14%,transparent);color:var(--s1)}
+.chip.t4{background:var(--grid);color:var(--ink2)}
+.chip.t0{color:var(--ink3);font-weight:400}
 .foot{margin-top:24px;font-size:12.5px;color:var(--ink2);line-height:1.8}
 .foot code{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.kpi .val{font-size:24px}h1{font-size:20px}}
@@ -64,6 +84,25 @@ details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
   </header>
 
   <div class="grid kpis" id="kpis"></div>
+
+  <div class="grid two" style="margin-top:14px">
+    <section class="card" style="margin-top:0">
+      <h2>이번 주 한눈에</h2>
+      <div class="desc">최근 7일과 그 전 7일을 비교합니다.</div>
+      <ul class="ins" id="insights"></ul>
+    </section>
+    <section class="card" style="margin-top:0">
+      <h2>손님 흐름</h2>
+      <div class="desc">조회 기간 전체. 손님 유입에서 결제, 실제 매출까지 얼마나 남는지 봅니다.</div>
+      <div id="funnel"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>주간 손님 유입</h2>
+    <div class="desc">월요일 시작 주 단위 합계. 하루 단위보다 흐름이 잘 보입니다.</div>
+    <div class="chart" id="weekly"></div>
+  </section>
 
   <section class="card">
     <h2>하루 방문 수 (들어온 경로별)</h2>
@@ -82,14 +121,14 @@ details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
 
   <section class="card">
     <h2>상품별 방문과 결제</h2>
-    <div class="desc">조회 기간 전체 합계. 상품명을 누르면 상품 페이지가 열립니다.</div>
+    <div class="desc">조회 기간 전체 합계. 상품명을 누르면 상품 페이지가 열립니다. 상품별 방문은 네이버가 경로별로 나눠 주지 않아 등록·점검 방문이 섞여 있습니다(순서 비교용).</div>
     <div class="scroll" id="products"></div>
   </section>
 
   <div class="grid two">
     <section class="card">
       <h2>네이버쇼핑 검색 순위</h2>
-      <div class="desc">우리 상품이 나온 순위(검색 결과 화면 기준 대략값). 빈칸은 3화면 안에 없음.</div>
+      <div class="desc">우리 상품이 나온 순위(검색 결과 화면 기준 대략값). <span class="chip t1">1~3위</span> <span class="chip t2">4~10위</span> <span class="chip t3">11~40위</span> <span class="chip t4">41위~</span></div>
       <div class="scroll" id="ranks"></div>
     </section>
     <section class="card">
@@ -107,7 +146,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
   </div>
 </div>
 <script>
-const D = {"start": "2026-11-10", "end": "2026-12-09", "collectedAt": "2026-12-10 22:20", "builtAt": "2026-12-10 22:45", "daily": [{"d": "2026-11-10", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-11", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-12", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-13", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-14", "search": 0.0, "external": 0.0, "internal": 25.0}, {"d": "2026-11-15", "search": 0.0, "external": 0.0, "internal": 93.0}, {"d": "2026-11-16", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-17", "search": 5.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-18", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-19", "search": 2.0, "external": 0.0, "internal": 3.0}, {"d": "2026-11-20", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-21", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-22", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-23", "search": 1.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-24", "search": 2.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-25", "search": 0.0, "external": 1.0, "internal": 0.0}, {"d": "2026-11-26", "search": 1.0, "external": 0.0, "internal": 7.0}, {"d": "2026-11-27", "search": 1.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-28", "search": 0.0, "external": 1.0, "internal": 2.0}, {"d": "2026-11-29", "search": 3.0, "external": 2.0, "internal": 27.0}, {"d": "2026-11-30", "search": 8.0, "external": 0.0, "internal": 2.0}, {"d": "2026-12-01", "search": 6.0, "external": 0.0, "internal": 3.0}, {"d": "2026-12-02", "search": 0, "external": 0, "internal": 0}, {"d": "2026-12-03", "search": 2.0, "external": 1.0, "internal": 0.0}, {"d": "2026-12-04", "search": 3.0, "external": 0.0, "internal": 0.0}, {"d": "2026-12-05", "search": 2.0, "external": 0.0, "internal": 1.0}, {"d": "2026-12-06", "search": 3.0, "external": 2.0, "internal": 1.0}, {"d": "2026-12-07", "search": 2.0, "external": 0.0, "internal": 0.0}, {"d": "2026-12-08", "search": 5.0, "external": 0.0, "internal": 0.0}, {"d": "2026-12-09", "search": 6.0, "external": 6.0, "internal": 54.0}], "sales": [{"d": "2026-11-10", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-11", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-12", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-13", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-14", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-15", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-16", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-17", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-18", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-19", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-20", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-21", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-22", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-23", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-24", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-25", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-26", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-27", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-28", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-29", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-30", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-01", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-02", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-03", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-04", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-05", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-06", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-07", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-08", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-09", "pay": 1.0, "amount": 6000.0, "net": 0.0}], "paths": [["네이버 서비스>스토어 내부", 196.0], ["네이버 검색>통합검색", 37.0], ["직유입", 22.0], ["네이버 검색>가격비교 검색", 11.0], ["네이버 서비스>네이버플러스스토어", 5.0], ["네이버 검색>네이버플러스스토어 검색", 4.0], ["네이버 외부>m.facebook.com", 3.0], ["네이버 서비스>기타", 2.0], ["네이버 외부>l.instagram.com", 2.0], ["네이버 외부>기타 사이트", 1.0]], "products": [{"no": "13873927541", "name": "알바 급여계산 엑셀 프로그램 주휴수당 야간수당 근무표", "visits": 20.0, "pay": 1.0, "amount": 6000.0, "refund": 1.0, "net": 0.0}, {"no": "13876065306", "name": "업무 자동화 엑셀 프로그램 7종 사업자 가계부 정산 재고 급여", "visits": 26.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873896636", "name": "식당 카페 손익계산 엑셀 프로그램 배달앱 정산 원가계산 손익분기점", "visits": 25.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13875990800", "name": "사업자 가계부 매입매출장 엑셀 장부 월결산 프로그램", "visits": 21.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873909784", "name": "무인매장 손익계산 엑셀 프로그램 투자금 회수기간 손익분기점", "visits": 19.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873905917", "name": "마진계산기 스마트스토어 쿠팡 엑셀 정산 순이익 프로그램", "visits": 18.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873913279", "name": "배달앱 정산 엑셀 프로그램 배민 쿠팡이츠 실입금 수수료", "visits": 16.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873931204", "name": "메뉴 원가계산 엑셀 프로그램 식당 카페 레시피 원가율", "visits": 16.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13876011594", "name": "자영업 점검표 세트 창업 개업 체크리스트 식당 카페 소매점 무인매장", "visits": 14.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873902193", "name": "소매점 편의점 손익계산 엑셀 프로그램 마진율 손익분기점", "visits": 12.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873940406", "name": "미수금 관리 엑셀 프로그램 외상 거래처 관리대장", "visits": 12.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13937292003", "name": "배달앱 수수료 계산기 쿠폰 실수령 배달 마진 계산 배민 쿠팡이츠 엑셀 서식", "visits": 12.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873935000", "name": "부가세 매입매출 정리 엑셀 프로그램 카드매출 세금계산서", "visits": 11.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13876026321", "name": "사업자 가계부 재고관리 엑셀 프로그램 세트 매입매출장 발주서", "visits": 10.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873920712", "name": "설문 결과 집계 엑셀 프로그램 구글폼 응답 분석 NPS", "visits": 9.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873945034", "name": "종합소득세 경비 정리 엑셀 프로그램 카드 현금영수증", "visits": 9.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873917175", "name": "엑셀 파일 취합 프로그램 여러 파일 합치기 주간보고서 자동", "visits": 8.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873924322", "name": "안내문 자동 생성 엑셀 명단 메일머지 문자 메일 프로그램", "visits": 8.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13876021441", "name": "재고관리 엑셀 프로그램 입출고 발주서 재고관리대장", "visits": 6.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13937325099", "name": "카페 음료 원가 계산기 원가율 샷추가 옵션 추가요금 테이크아웃 엑셀 서식", "visits": 6.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13937306781", "name": "배달 메뉴 판매가 계산기 음식 원가 가격 책정 엑셀 서식", "visits": 5.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}], "totals": {"visits": 283.0, "search": 52.0, "external": 13.0, "pay": 1.0, "amount": 6000.0, "net": 0.0, "refund": 1.0, "search7": 23.0, "visits7": 88.0, "external7": 9.0}, "ranks": [{"date": "2026-11-26", "note": "상품명 변경 전 기록(HANDOFF)", "ranks": {"손익계산 엑셀": {"results": null, "ours": []}, "원가계산 엑셀": {"results": null, "ours": []}, "급여계산 엑셀": {"results": null, "ours": []}, "재고관리 엑셀": {"results": null, "ours": []}, "매출관리 엑셀": {"results": null, "ours": []}, "사업자 가계부": {"results": null, "ours": []}, "마진계산기": {"results": null, "ours": []}, "매입매출장": {"results": null, "ours": []}, "손익분기점 계산": {"results": null, "ours": [1]}, "배달앱 정산": {"results": null, "ours": [1]}, "미수금 관리": {"results": null, "ours": [6]}, "부가세 정리": {"results": null, "ours": [12]}}}, {"date": "2026-12-03", "note": "HANDOFF 기록", "ranks": {"손익계산 엑셀": {"results": null, "ours": [1, 2, 3]}, "원가계산 엑셀": {"results": null, "ours": [2, 5]}, "급여계산 엑셀": {"results": null, "ours": [3]}, "재고관리 엑셀": {"results": null, "ours": [7, 8]}, "매출관리 엑셀": {"results": null, "ours": [29]}, "사업자 가계부": {"results": null, "ours": [52]}, "마진계산기": {"results": 148, "ours": [110]}, "매입매출장": {"results": null, "ours": []}, "손익분기점 계산": {"results": null, "ours": [1, 2, 4]}, "배달앱 정산": {"results": 6, "ours": [4, 5]}, "미수금 관리": {"results": null, "ours": [6]}, "부가세 정리": {"results": null, "ours": [12]}}}], "events": [{"d": "2026-11-15", "t": "18개 상품 판매 시작(사전 검수)"}, {"d": "2026-11-26", "t": "상품명에 검색어 넣기"}, {"d": "2026-12-09", "t": "첫 주문(단순 변심 취소) · 상세 첫 화면에 받는 방법 안내"}, {"d": "2026-11-14", "kind": "work", "t": "내부·직접 25건 (등록·점검 작업으로 추정)"}, {"d": "2026-11-15", "kind": "work", "t": "내부·직접 93건 (등록·점검 작업으로 추정)"}, {"d": "2026-11-26", "kind": "work", "t": "내부·직접 7건 (등록·점검 작업으로 추정)"}, {"d": "2026-11-29", "kind": "work", "t": "내부·직접 27건 (등록·점검 작업으로 추정)"}, {"d": "2026-12-09", "kind": "work", "t": "내부·직접 54건 (등록·점검 작업으로 추정)"}], "queries": []};
+const D = {"start": "2026-11-10", "end": "2026-12-09", "collectedAt": "2026-12-10 22:20", "builtAt": "2026-12-10 22:48", "daily": [{"d": "2026-11-10", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-11", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-12", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-13", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-14", "search": 0.0, "external": 0.0, "internal": 25.0}, {"d": "2026-11-15", "search": 0.0, "external": 0.0, "internal": 93.0}, {"d": "2026-11-16", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-17", "search": 5.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-18", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-19", "search": 2.0, "external": 0.0, "internal": 3.0}, {"d": "2026-11-20", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-21", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-22", "search": 0, "external": 0, "internal": 0}, {"d": "2026-11-23", "search": 1.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-24", "search": 2.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-25", "search": 0.0, "external": 1.0, "internal": 0.0}, {"d": "2026-11-26", "search": 1.0, "external": 0.0, "internal": 7.0}, {"d": "2026-11-27", "search": 1.0, "external": 0.0, "internal": 0.0}, {"d": "2026-11-28", "search": 0.0, "external": 1.0, "internal": 2.0}, {"d": "2026-11-29", "search": 3.0, "external": 2.0, "internal": 27.0}, {"d": "2026-11-30", "search": 8.0, "external": 0.0, "internal": 2.0}, {"d": "2026-12-01", "search": 6.0, "external": 0.0, "internal": 3.0}, {"d": "2026-12-02", "search": 0, "external": 0, "internal": 0}, {"d": "2026-12-03", "search": 2.0, "external": 1.0, "internal": 0.0}, {"d": "2026-12-04", "search": 3.0, "external": 0.0, "internal": 0.0}, {"d": "2026-12-05", "search": 2.0, "external": 0.0, "internal": 1.0}, {"d": "2026-12-06", "search": 3.0, "external": 2.0, "internal": 1.0}, {"d": "2026-12-07", "search": 2.0, "external": 0.0, "internal": 0.0}, {"d": "2026-12-08", "search": 5.0, "external": 0.0, "internal": 0.0}, {"d": "2026-12-09", "search": 6.0, "external": 6.0, "internal": 54.0}], "sales": [{"d": "2026-11-10", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-11", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-12", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-13", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-14", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-15", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-16", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-17", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-18", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-19", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-20", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-21", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-22", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-23", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-24", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-25", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-26", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-27", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-28", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-29", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-11-30", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-01", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-02", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-03", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-04", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-05", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-06", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-07", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-08", "pay": 0.0, "amount": 0.0, "net": 0.0}, {"d": "2026-12-09", "pay": 1.0, "amount": 6000.0, "net": 0.0}], "paths": [["네이버 서비스>스토어 내부", 196.0], ["네이버 검색>통합검색", 37.0], ["직유입", 22.0], ["네이버 검색>가격비교 검색", 11.0], ["네이버 서비스>네이버플러스스토어", 5.0], ["네이버 검색>네이버플러스스토어 검색", 4.0], ["네이버 외부>m.facebook.com", 3.0], ["네이버 서비스>기타", 2.0], ["네이버 외부>l.instagram.com", 2.0], ["네이버 외부>기타 사이트", 1.0]], "products": [{"no": "13873927541", "name": "알바 급여계산 엑셀 프로그램 주휴수당 야간수당 근무표", "visits": 20.0, "pay": 1.0, "amount": 6000.0, "refund": 1.0, "net": 0.0}, {"no": "13876065306", "name": "업무 자동화 엑셀 프로그램 7종 사업자 가계부 정산 재고 급여", "visits": 26.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873896636", "name": "식당 카페 손익계산 엑셀 프로그램 배달앱 정산 원가계산 손익분기점", "visits": 25.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13875990800", "name": "사업자 가계부 매입매출장 엑셀 장부 월결산 프로그램", "visits": 21.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873909784", "name": "무인매장 손익계산 엑셀 프로그램 투자금 회수기간 손익분기점", "visits": 19.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873905917", "name": "마진계산기 스마트스토어 쿠팡 엑셀 정산 순이익 프로그램", "visits": 18.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873913279", "name": "배달앱 정산 엑셀 프로그램 배민 쿠팡이츠 실입금 수수료", "visits": 16.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873931204", "name": "메뉴 원가계산 엑셀 프로그램 식당 카페 레시피 원가율", "visits": 16.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13876011594", "name": "자영업 점검표 세트 창업 개업 체크리스트 식당 카페 소매점 무인매장", "visits": 14.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873902193", "name": "소매점 편의점 손익계산 엑셀 프로그램 마진율 손익분기점", "visits": 12.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873940406", "name": "미수금 관리 엑셀 프로그램 외상 거래처 관리대장", "visits": 12.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13937292003", "name": "배달앱 수수료 계산기 쿠폰 실수령 배달 마진 계산 배민 쿠팡이츠 엑셀 서식", "visits": 12.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873935000", "name": "부가세 매입매출 정리 엑셀 프로그램 카드매출 세금계산서", "visits": 11.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13876026321", "name": "사업자 가계부 재고관리 엑셀 프로그램 세트 매입매출장 발주서", "visits": 10.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873920712", "name": "설문 결과 집계 엑셀 프로그램 구글폼 응답 분석 NPS", "visits": 9.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873945034", "name": "종합소득세 경비 정리 엑셀 프로그램 카드 현금영수증", "visits": 9.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873917175", "name": "엑셀 파일 취합 프로그램 여러 파일 합치기 주간보고서 자동", "visits": 8.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13873924322", "name": "안내문 자동 생성 엑셀 명단 메일머지 문자 메일 프로그램", "visits": 8.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13876021441", "name": "재고관리 엑셀 프로그램 입출고 발주서 재고관리대장", "visits": 6.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13937325099", "name": "카페 음료 원가 계산기 원가율 샷추가 옵션 추가요금 테이크아웃 엑셀 서식", "visits": 6.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}, {"no": "13937306781", "name": "배달 메뉴 판매가 계산기 음식 원가 가격 책정 엑셀 서식", "visits": 5.0, "pay": 0.0, "amount": 0.0, "refund": 0.0, "net": 0.0}], "totals": {"visits": 283.0, "search": 52.0, "external": 13.0, "pay": 1.0, "amount": 6000.0, "net": 0.0, "refund": 1.0, "search7": 23.0, "visits7": 88.0, "external7": 9.0}, "ranks": [{"date": "2026-11-26", "note": "상품명 변경 전 기록(HANDOFF)", "ranks": {"손익계산 엑셀": {"results": null, "ours": []}, "원가계산 엑셀": {"results": null, "ours": []}, "급여계산 엑셀": {"results": null, "ours": []}, "재고관리 엑셀": {"results": null, "ours": []}, "매출관리 엑셀": {"results": null, "ours": []}, "사업자 가계부": {"results": null, "ours": []}, "마진계산기": {"results": null, "ours": []}, "매입매출장": {"results": null, "ours": []}, "손익분기점 계산": {"results": null, "ours": [1]}, "배달앱 정산": {"results": null, "ours": [1]}, "미수금 관리": {"results": null, "ours": [6]}, "부가세 정리": {"results": null, "ours": [12]}}}, {"date": "2026-12-03", "note": "HANDOFF 기록", "ranks": {"손익계산 엑셀": {"results": null, "ours": [1, 2, 3]}, "원가계산 엑셀": {"results": null, "ours": [2, 5]}, "급여계산 엑셀": {"results": null, "ours": [3]}, "재고관리 엑셀": {"results": null, "ours": [7, 8]}, "매출관리 엑셀": {"results": null, "ours": [29]}, "사업자 가계부": {"results": null, "ours": [52]}, "마진계산기": {"results": 148, "ours": [110]}, "매입매출장": {"results": null, "ours": []}, "손익분기점 계산": {"results": null, "ours": [1, 2, 4]}, "배달앱 정산": {"results": 6, "ours": [4, 5]}, "미수금 관리": {"results": null, "ours": [6]}, "부가세 정리": {"results": null, "ours": [12]}}}], "events": [{"d": "2026-11-15", "t": "18개 상품 판매 시작(사전 검수)"}, {"d": "2026-11-26", "t": "상품명에 검색어 넣기"}, {"d": "2026-12-09", "t": "첫 주문(단순 변심 취소) · 상세 첫 화면에 받는 방법 안내"}, {"d": "2026-11-14", "kind": "work", "t": "내부·직접 25건 (등록·점검 작업으로 추정)"}, {"d": "2026-11-15", "kind": "work", "t": "내부·직접 93건 (등록·점검 작업으로 추정)"}, {"d": "2026-11-26", "kind": "work", "t": "내부·직접 7건 (등록·점검 작업으로 추정)"}, {"d": "2026-11-29", "kind": "work", "t": "내부·직접 27건 (등록·점검 작업으로 추정)"}, {"d": "2026-12-09", "kind": "work", "t": "내부·직접 54건 (등록·점검 작업으로 추정)"}], "queries": []};
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
 const won = (n) => fmt(n) + '원';
@@ -123,13 +162,44 @@ const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>
 $('meta').textContent = `통계 ${D.start} ~ ${D.end} · 수집 ${D.collectedAt} · 화면 생성 ${D.builtAt}`;
 
 const T = D.totals;
+const cust = D.daily.map(r => r.search + r.external), srch = D.daily.map(r => r.search), pays = D.sales.map(r => r.pay), nets = D.sales.map(r => r.net);
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const last7 = (a) => sum(a.slice(-7)), prev7 = (a) => sum(a.slice(-14, -7));
+function delta(a){ const c = last7(a), p = prev7(a); if (!c && !p) return '<span class="delta flat">변화 없음</span>';
+  if (!p) return `<span class="delta up">▲ 새로 ${fmt(c)}</span>`; const r = Math.round((c - p) / p * 100);
+  return r > 0 ? `<span class="delta up">▲ ${r}%</span>` : r < 0 ? `<span class="delta down">▼ ${-r}%</span>` : '<span class="delta flat">지난주와 같음</span>'; }
+function spark(a, color){ const W = 200, H = 30, m = Math.max(1, ...a), bw = W / a.length;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` + a.map((v, i) => v ? `<rect x="${i * bw + .5}" y="${H - Math.max(2, v / m * H)}" width="${Math.max(1, bw - 1.5)}" height="${Math.max(2, v / m * H)}" rx="1" fill="${color}"/>` : `<rect x="${i * bw + .5}" y="${H - 1}" width="${Math.max(1, bw - 1.5)}" height="1" fill="var(--grid)"/>`).join('') + '</svg>'; }
 const kpis = [
-  ['손님 유입', fmt(T.search + T.external), '건', `최근 7일 ${fmt(T.search7 + T.external7)}건 · 스토어 내부·직유입 ${fmt(T.visits - T.search - T.external)}건 제외`],
-  ['네이버 검색 유입', fmt(T.search), '건', `최근 7일 ${fmt(T.search7)}건 · 외부·네이버 서비스 ${fmt(T.external)}건`],
-  ['결제', fmt(T.pay), '건', T.refund ? `그중 환불·취소 ${fmt(T.refund)}건` : '환불 없음'],
-  ['판매금액(순)', fmt(T.net), '원', `결제 총액 ${won(T.amount)}`],
+  ['손님 유입', fmt(sum(cust)), '건', `최근 7일 ${fmt(last7(cust))}건 ${delta(cust)}`, spark(cust, 'var(--s1)')],
+  ['네이버 검색 유입', fmt(T.search), '건', `최근 7일 ${fmt(last7(srch))}건 ${delta(srch)}`, spark(srch, 'var(--s1)')],
+  ['결제', fmt(T.pay), '건', T.refund ? `그중 환불·취소 ${fmt(T.refund)}건` : '환불 없음', spark(pays, 'var(--s2)')],
+  ['판매금액(순)', fmt(T.net), '원', `결제 총액 ${won(T.amount)}`, spark(nets, 'var(--s2)')],
 ];
-$('kpis').innerHTML = kpis.map(([l, v, u, s]) => `<div class="card kpi"><div class="lab">${l}</div><div class="val">${v}<small>${u}</small></div><div class="sub">${s}</div></div>`).join('');
+$('kpis').innerHTML = kpis.map(([l, v, u, s, sp]) => `<div class="card kpi"><div class="lab">${l}</div><div class="val">${v}<small>${u}</small></div><div class="sub">${s}</div>${sp}</div>`).join('');
+
+// insights (plain sentences from the numbers)
+(function(){
+  const R = D.ranks || [], lastR = R.length ? R[R.length - 1] : null;
+  const top3 = lastR ? Object.entries(lastR.ranks).filter(([, x]) => x && x.ours && x.ours.length && Math.min(...x.ours) <= 3).map(([q]) => q) : [];
+  const topP = D.products.slice().sort((a, b) => b.visits - a.visits)[0];
+  const c7 = last7(cust), p7 = prev7(cust), s7 = last7(srch);
+  const li = [
+    ['👣', `최근 7일 손님 유입 <b>${fmt(c7)}건</b> (그 전 7일 ${fmt(p7)}건). 그중 네이버 검색이 ${fmt(s7)}건입니다.`],
+    [T.pay ? '🧾' : '⏳', T.pay ? `결제 <b>${fmt(T.pay)}건</b>, 환불·취소 ${fmt(T.refund)}건 → 남은 매출 <b>${won(T.net)}</b>.` : '아직 결제가 없습니다.'],
+    ['🔎', top3.length ? `네이버쇼핑 검색 <b>3위 안</b>에 드는 검색어 ${top3.length}개: ${top3.map(esc).join(', ')}.` : '3위 안에 드는 검색어가 아직 없습니다.'],
+    ['📦', topP ? `가장 많이 본 상품: ${esc(topP.name.split(' ').slice(0, 4).join(' '))} (${fmt(topP.visits)}회).` : ''],
+  ];
+  $('insights').innerHTML = li.filter(x => x[1]).map(([i, t]) => `<li><b class="ic">${i}</b><span>${t}</span></li>`).join('');
+})();
+
+// funnel
+(function(){
+  const c = sum(cust), steps = [['손님 유입', c, 'var(--s1)'], ['결제', T.pay, 'var(--s2)'], ['결제 유지', Math.max(0, T.pay - T.refund), 'var(--good)']];
+  $('funnel').innerHTML = '<div class="fn">' + steps.map(([l, v, col], i) => `<div class="st"><span>${l}</span><div class="tr"><div class="fl" style="width:${c ? Math.max(1.5, v / c * 100) : 0}%;background:${col}"></div></div><span class="v">${fmt(v)}</span>` +
+    (i ? `<span></span><span class="cv">앞 단계 대비 ${steps[i - 1][1] ? (v / steps[i - 1][1] * 100).toFixed(1) : 0}%</span>` : '') + '</div>').join('') +
+    `<div class="note">남은 매출 ${won(T.net)} · 손님 100명당 결제 ${c ? (T.pay / c * 100).toFixed(1) : 0}건</div></div>`;
+})();
 
 function tipper(host){ const tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
   return { show(html, x, y){ tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, hw = host.clientWidth; tip.style.left = Math.max(0, Math.min(hw - w, x - w / 2)) + 'px'; tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + 'px'; }, hide(){ tip.style.display = 'none'; } }; }
@@ -147,14 +217,15 @@ function stackChart(host, rows, keys, colors, names, opt){
     keys.forEach((k, j) => { const v = r[k]; if (!v) return; const y0 = y(acc), y1 = y(acc + v); acc += v;
       const hgt = Math.max(1, y0 - y1 - (acc > v ? 2 : 0));
       s += `<rect x="${x}" y="${y1}" width="${w}" height="${hgt}" rx="${Math.min(3, w / 2)}" fill="${colors[j]}"/>`; });
-    if (ev[r.d]) s += `<text x="${x + w / 2}" y="${Tp - 8}" text-anchor="middle" font-size="12" fill="var(--ink2)">${ev[r.d].some(e => e.kind !== 'work') ? '▼' : '◇'}</text>`;
-    if (i % Math.ceil(n / 10) === 0 || i === n - 1) s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink3)">${md(r.d)}</text>`;
+    if (opt.labels && acc) s += `<text x="${x + w / 2}" y="${y(acc) - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${fmt(acc)}</text>`;
+    if (!opt.noEvents && ev[r.d]) s += `<text x="${x + w / 2}" y="${Tp - 8}" text-anchor="middle" font-size="12" fill="var(--ink2)">${ev[r.d].some(e => e.kind !== 'work') ? '▼' : '◇'}</text>`;
+    if (i % Math.ceil(n / 10) === 0 || i === n - 1) s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink3)">${opt.xl ? opt.xl(r) : md(r.d)}</text>`;
     s += `<rect class="hit" data-i="${i}" x="${L + i * bw}" y="${Tp}" width="${bw}" height="${H - Tp - B}" fill="transparent"/>`;
   });
   s += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/></svg>`;
   host.innerHTML = s; const tp = tipper(host), svg = host.querySelector('svg');
   svg.querySelectorAll('.hit').forEach(h => { h.addEventListener('mousemove', e => { const r = rows[+h.dataset.i]; const box = host.getBoundingClientRect();
-    tp.show(`<b>${r.d}</b>` + keys.map((k, j) => `<div class="r"><span><i style="background:${colors[j]}"></i>${names[j]}</span><span>${opt.fmt(r[k])}</span></div>`).join('') + (ev[r.d] ? ev[r.d].map(e => `<div style="margin-top:4px;color:var(--ink2)">${e.kind === 'work' ? '◇' : '▼'} ${esc(e.t)}</div>`).join('') : ''), e.clientX - box.left, e.clientY - box.top); });
+    tp.show(`<b>${opt.xl ? opt.xl(r) : r.d}</b>` + keys.map((k, j) => `<div class="r"><span><i style="background:${colors[j]}"></i>${names[j]}</span><span>${opt.fmt(r[k])}</span></div>`).join('') + (!opt.noEvents && ev[r.d] ? ev[r.d].map(e => `<div style="margin-top:4px;color:var(--ink2)">${e.kind === 'work' ? '◇' : '▼'} ${esc(e.t)}</div>`).join('') : ''), e.clientX - box.left, e.clientY - box.top); });
     h.addEventListener('mouseleave', () => tp.hide()); });
 }
 function niceStep(max){ if (max <= 4) return 1; const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1, 2, 5, 10]) if (raw <= m * p) return m * p; return 10 * p; }
@@ -162,6 +233,10 @@ function niceStep(max){ if (max <= 4) return 1; const raw = max / 4, p = Math.po
 function drawVisits(){ const all = $('showInternal').checked; $('lgInternal').hidden = !all;
   stackChart($('visits'), D.daily, all ? ['search', 'external', 'internal'] : ['search', 'external'], ['var(--s1)', 'var(--s2)', 'var(--s3)'], ['네이버 검색', '외부·네이버 서비스', '스토어 내부·직유입'], {label: '하루 방문 수', fmt: v => fmt(v) + '건'}); }
 $('showInternal').onchange = drawVisits; drawVisits();
+(function(){ const W = {}; D.daily.forEach(r => { const dt = new Date(r.d + 'T00:00:00'); const k = new Date(dt.getTime() - ((dt.getDay() + 6) % 7) * 864e5); const key = k.getFullYear() + '-' + String(k.getMonth() + 1).padStart(2, '0') + '-' + String(k.getDate()).padStart(2, '0');
+    (W[key] = W[key] || {d: key, search: 0, external: 0, days: 0}); W[key].search += r.search; W[key].external += r.external; W[key].days++; });
+  const rows = Object.values(W);
+  stackChart($('weekly'), rows, ['search', 'external'], ['var(--s1)', 'var(--s2)'], ['네이버 검색', '외부·네이버 서비스'], {label: '주간 손님 유입', h: 220, top: 26, labels: true, noEvents: true, fmt: v => fmt(v) + '건', xl: r => md(r.d) + '주' + (r.days < 7 ? `(${r.days}일)` : '')}); })();
 $('visitsTable').innerHTML = '<table><tr><th>날짜</th><th>네이버 검색</th><th>외부·네이버 서비스</th><th>내부·직유입</th><th>합계</th></tr>' +
   D.daily.slice().reverse().filter(r => r.search + r.external + r.internal).map(r => `<tr><td>${r.d}</td><td>${fmt(r.search)}</td><td>${fmt(r.external)}</td><td>${fmt(r.internal)}</td><td>${fmt(r.search + r.external + r.internal)}</td></tr>`).join('') + '</table>';
 
@@ -175,7 +250,8 @@ $('products').innerHTML = '<table><tr><th>상품</th><th>방문</th><th>결제</
 const R = D.ranks || [];
 if (R.length) {
   const qs = Object.keys(R[R.length - 1].ranks);
-  const cell = (x) => !x ? '<span class="none">-</span>' : x === 'CAPTCHA' ? '확인 중단' : x.ours && x.ours.length ? x.ours.join('·') + '위' : '<span class="none">없음</span>';
+  const tier = (b) => b <= 3 ? 't1' : b <= 10 ? 't2' : b <= 40 ? 't3' : 't4';
+  const cell = (x) => !x ? '<span class="chip t0">-</span>' : x === 'CAPTCHA' ? '확인 중단' : x.ours && x.ours.length ? `<span class="chip ${tier(Math.min(...x.ours))}">${x.ours.join('·')}위</span>` : '<span class="chip t0">없음</span>';
   const best = (x) => x && x.ours && x.ours.length ? Math.min(...x.ours) : 999;
   $('ranks').innerHTML = '<table><tr><th>검색어</th>' + R.map(h => `<th>${md(h.date)}</th>`).join('') + '</tr>' + qs.map(q => {
     const a = R.length > 1 ? best(R[R.length - 2].ranks[q]) : 999, b = best(R[R.length - 1].ranks[q]);
